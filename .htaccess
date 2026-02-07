@@ -1,0 +1,96 @@
+# Travel Booking System - Apache Configuration
+# Security headers and basic protection
+
+# Disable directory listing
+Options -Indexes
+
+# Enable FollowSymLinks (required for mod_rewrite)
+Options +FollowSymLinks
+
+# Disable server signature
+ServerSignature Off
+
+# Security Headers
+<IfModule mod_headers.c>
+    # Prevent MIME type sniffing
+    Header set X-Content-Type-Options "nosniff"
+    
+    # Prevent clickjacking
+    Header set X-Frame-Options "SAMEORIGIN"
+    
+    # Enable XSS protection
+    Header set X-XSS-Protection "1; mode=block"
+    
+    # Referrer policy
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    
+    # Remove X-Powered-By header (if PHP hasn't already)
+    Header unset X-Powered-By
+</IfModule>
+
+# PHP Configuration (if allowed)
+<IfModule mod_php.c>
+    # Disable error display in production
+    php_flag display_errors Off
+    php_flag display_startup_errors Off
+    
+    # Enable error logging
+    php_flag log_errors On
+    
+    # Set timezone
+    php_value date.timezone "Asia/Kolkata"
+    
+    # Session security
+    php_value session.cookie_httponly 1
+    php_value session.use_strict_mode 1
+</IfModule>
+
+# Protect sensitive files
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Protect config files
+<FilesMatch "(\.env|config\.php|db\.php)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Protect SQL files
+<FilesMatch "\.sql$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Custom error pages (optional - uncomment if you create these pages)
+# ErrorDocument 404 /404.php
+# ErrorDocument 403 /403.php
+# ErrorDocument 500 /500.php
+
+# Enable compression (if mod_deflate is available)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
+</IfModule>
+
+# Browser caching for static assets
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+</IfModule>
+
+# URL Rewriting (optional - uncomment if you want clean URLs)
+# <IfModule mod_rewrite.c>
+#     RewriteEngine On
+#     RewriteBase /
+#     
+#     # Remove .php extension
+#     RewriteCond %{REQUEST_FILENAME} !-d
+#     RewriteCond %{REQUEST_FILENAME}\.php -f
+#     RewriteRule ^(.+)$ $1.php [L]
+# </IfModule>

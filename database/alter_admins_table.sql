@@ -1,0 +1,3 @@
+ALTER TABLE admins
+ADD COLUMN reset_token VARCHAR(64) NULL,
+ADD COLUMN reset_expiry DATETIME NULL;
